@@ -1,4 +1,3 @@
-export * from "./agents";
 export * from "./config";
 export * from "./diff";
 export * from "./git";

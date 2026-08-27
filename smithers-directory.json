@@ -1,97 +1,57 @@
 {
   "name": "ralf-workflows",
-  "description": "Ralf's public Smithers workflow pack for Codex-powered planning, implementation, review, research, and maintenance workflows.",
+  "description": "Ralf's public Smithers Flows pack for Codex-powered planning, implementation, review, research, and maintenance flows.",
   "workflows": [
     {
       "name": "hello-world",
-      "entry": ".smithers/workflows/hello-world.tsx",
+      "entry": ".smithers/flows/hello-world.ts",
       "description": "Return a static Hello World response.",
-      "tags": ["example", "hello-world"],
+      "tags": [
+        "example",
+        "hello-world"
+      ],
       "env": [],
       "capabilities": [],
-      "files": [],
+      "files": [
+        ".smithers/flows/runtime.ts"
+      ],
       "docs": [
         {
           "title": "Operator guide",
           "path": "docs/hello-world.md",
           "summary": "Smoke-test workflow usage, expected output, and failure meaning.",
           "showOnInstall": true,
-          "exampleCommand": "bunx smithers-orchestrator workflow run hello-world --run-id hello-world-check"
+          "exampleCommand": "node --experimental-strip-types .smithers/scripts/run-flow.ts hello-world hello-world-check"
         }
       ]
     },
     {
       "name": "bug-regression-audit",
-      "entry": ".smithers/workflows/bug-regression-audit.tsx",
+      "entry": ".smithers/flows/bug-regression-audit.ts",
       "description": "Audit local code changes for likely accidental bugs using structured diff bundles, evidence-backed specialist review, and confidence scoring.",
-      "tags": ["bugbot", "regression-audit", "code-review", "testing", "local-diff"],
+      "tags": [
+        "bugbot",
+        "regression-audit",
+        "code-review",
+        "testing",
+        "local-diff"
+      ],
       "env": [],
-      "capabilities": ["filesystem", "shell", "codex"],
+      "capabilities": [
+        "filesystem",
+        "shell",
+        "codex"
+      ],
       "docs": [
         {
           "title": "Operator guide",
           "path": "docs/bug-regression-audit.md",
           "summary": "How to audit a local git diff, choose baselines, pass checks, and read the regression report.",
           "showOnInstall": true,
-          "exampleCommand": "bunx smithers-orchestrator workflow run bug-regression-audit --input '{\"repoPath\":\".\",\"baseRef\":\"origin/main\",\"headRef\":\"HEAD\",\"includeUncommitted\":true,\"auditMode\":\"quick\"}'"
+          "exampleCommand": "node --experimental-strip-types .smithers/scripts/run-flow.ts bug-regression-audit bug-regression-audit-1 '{\"repoPath\":\".\",\"baseRef\":\"origin/main\",\"headRef\":\"HEAD\",\"includeUncommitted\":true,\"auditMode\":\"quick\"}'"
         }
       ],
       "files": [
-        ".smithers/components/bug-regression-audit/agents.ts",
-        ".smithers/components/bug-regression-audit/config.ts",
-        ".smithers/components/bug-regression-audit/diff.ts",
-        ".smithers/components/bug-regression-audit/git.ts",
-        ".smithers/components/bug-regression-audit/hunters.ts",
-        ".smithers/components/bug-regression-audit/index.ts",
-        ".smithers/components/bug-regression-audit/prompts.ts",
-        ".smithers/components/bug-regression-audit/report.ts",
-        ".smithers/components/bug-regression-audit/schemas.ts",
-        ".smithers/components/bug-regression-audit/scoring.ts"
-      ]
-    },
-    {
-      "name": "lighthouse-check",
-      "entry": ".smithers/workflows/lighthouse-check.tsx",
-      "description": "Run local and optional production Lighthouse checks, review artifacts and codebase context, and produce a reviewed remediation report.",
-      "tags": ["lighthouse", "performance", "accessibility", "seo", "web", "optimization"],
-      "env": [],
-      "capabilities": ["filesystem", "shell", "codex", "network"],
-      "docs": [
-        {
-          "title": "Operator guide",
-          "path": "docs/lighthouse-check.md",
-          "summary": "How to run local and optional production Lighthouse checks, configure inputs, and keep runs report-only.",
-          "showOnInstall": true,
-          "exampleCommand": "bunx smithers-orchestrator workflow run lighthouse-check --input '{\"repoPath\":\".\",\"localUrl\":\"http://localhost:3000\",\"routes\":[\"/\"],\"numberOfRuns\":3,\"allowImplementation\":false}'"
-        }
-      ],
-      "files": [
-        ".smithers/lib/lighthouse/index.ts",
-        ".smithers/lib/lighthouse/lhci.test.js",
-        ".smithers/lib/lighthouse/lhci.ts",
-        ".smithers/lib/lighthouse/prompts.ts",
-        ".smithers/lib/lighthouse/schemas.ts"
-      ]
-    },
-    {
-      "name": "bug-regression-audit-pr",
-      "entry": ".smithers/workflows/bug-regression-audit-pr.tsx",
-      "description": "Run the bug regression audit workflow against a GitHub PR using an effective merge-base checkout, then prepare or publish PR review comments.",
-      "tags": ["bugbot", "regression-audit", "code-review", "github-pr", "pr-review"],
-      "env": [],
-      "capabilities": ["filesystem", "shell", "codex", "github"],
-      "docs": [
-        {
-          "title": "Operator guide",
-          "path": "docs/bug-regression-audit-pr.md",
-          "summary": "How to audit a GitHub PR, prepare or publish review comments, and handle dry-run behavior.",
-          "showOnInstall": true,
-          "exampleCommand": "bunx smithers-orchestrator workflow run bug-regression-audit-pr --input '{\"pr\":\"https://github.com/OWNER/REPO/pull/123\",\"auditMode\":\"quick\",\"publishMode\":\"dry-run\"}'"
-        }
-      ],
-      "files": [
-        ".smithers/workflows/bug-regression-audit.tsx",
-        ".smithers/components/bug-regression-audit/agents.ts",
         ".smithers/components/bug-regression-audit/config.ts",
         ".smithers/components/bug-regression-audit/diff.ts",
         ".smithers/components/bug-regression-audit/git.ts",
@@ -101,48 +61,165 @@
         ".smithers/components/bug-regression-audit/report.ts",
         ".smithers/components/bug-regression-audit/schemas.ts",
         ".smithers/components/bug-regression-audit/scoring.ts",
+        ".smithers/flows/audit-schemas.ts",
+        ".smithers/flows/audit-selection.ts",
+        ".smithers/flows/runtime.ts",
+        ".smithers/flows/seats.ts"
+      ]
+    },
+    {
+      "name": "lighthouse-check",
+      "entry": ".smithers/flows/lighthouse-check.ts",
+      "description": "Run local and optional production Lighthouse checks, review artifacts and codebase context, and produce a reviewed remediation report.",
+      "tags": [
+        "lighthouse",
+        "performance",
+        "accessibility",
+        "seo",
+        "web",
+        "optimization"
+      ],
+      "env": [],
+      "capabilities": [
+        "filesystem",
+        "shell",
+        "codex",
+        "network"
+      ],
+      "docs": [
+        {
+          "title": "Operator guide",
+          "path": "docs/lighthouse-check.md",
+          "summary": "How to run local and optional production Lighthouse checks, configure inputs, and keep runs report-only.",
+          "showOnInstall": true,
+          "exampleCommand": "node --experimental-strip-types .smithers/scripts/run-flow.ts lighthouse-check lighthouse-check-1 '{\"repoPath\":\".\",\"localUrl\":\"http://localhost:3000\",\"routes\":[\"/\"],\"numberOfRuns\":3,\"allowImplementation\":false}'"
+        }
+      ],
+      "files": [
+        ".smithers/flows/lighthouse-schemas.ts",
+        ".smithers/flows/runtime.ts",
+        ".smithers/flows/seats.ts",
+        ".smithers/lib/lighthouse/index.ts",
+        ".smithers/lib/lighthouse/lhci.test.js",
+        ".smithers/lib/lighthouse/lhci.ts",
+        ".smithers/lib/lighthouse/prompts.ts",
+        ".smithers/lib/lighthouse/schemas.ts"
+      ]
+    },
+    {
+      "name": "bug-regression-audit-pr",
+      "entry": ".smithers/flows/bug-regression-audit-pr.ts",
+      "description": "Run the bug regression audit workflow against a GitHub PR using an effective merge-base checkout, then prepare or publish PR review comments.",
+      "tags": [
+        "bugbot",
+        "regression-audit",
+        "code-review",
+        "github-pr",
+        "pr-review"
+      ],
+      "env": [],
+      "capabilities": [
+        "filesystem",
+        "shell",
+        "codex",
+        "github"
+      ],
+      "docs": [
+        {
+          "title": "Operator guide",
+          "path": "docs/bug-regression-audit-pr.md",
+          "summary": "How to audit a GitHub PR, prepare or publish review comments, and handle dry-run behavior.",
+          "showOnInstall": true,
+          "exampleCommand": "node --experimental-strip-types .smithers/scripts/run-flow.ts bug-regression-audit-pr bug-regression-audit-pr-1 '{\"pr\":\"https://github.com/OWNER/REPO/pull/123\",\"auditMode\":\"quick\",\"publishMode\":\"dry-run\"}'"
+        }
+      ],
+      "files": [
         ".smithers/components/bug-regression-audit-pr/anchors.ts",
         ".smithers/components/bug-regression-audit-pr/format.ts",
         ".smithers/components/bug-regression-audit-pr/github.ts",
         ".smithers/components/bug-regression-audit-pr/index.ts",
         ".smithers/components/bug-regression-audit-pr/output.ts",
         ".smithers/components/bug-regression-audit-pr/publish.ts",
-        ".smithers/components/bug-regression-audit-pr/schemas.ts"
+        ".smithers/components/bug-regression-audit-pr/schemas.ts",
+        ".smithers/components/bug-regression-audit/config.ts",
+        ".smithers/components/bug-regression-audit/diff.ts",
+        ".smithers/components/bug-regression-audit/git.ts",
+        ".smithers/components/bug-regression-audit/hunters.ts",
+        ".smithers/components/bug-regression-audit/index.ts",
+        ".smithers/components/bug-regression-audit/prompts.ts",
+        ".smithers/components/bug-regression-audit/report.ts",
+        ".smithers/components/bug-regression-audit/schemas.ts",
+        ".smithers/components/bug-regression-audit/scoring.ts",
+        ".smithers/flows/audit-schemas.ts",
+        ".smithers/flows/audit-selection.ts",
+        ".smithers/flows/bug-regression-audit.ts",
+        ".smithers/flows/pr-schemas.ts",
+        ".smithers/flows/runtime.ts",
+        ".smithers/flows/seats.ts"
       ]
     },
     {
       "name": "cyber-security-audit",
-      "entry": ".smithers/workflows/cyber-security-audit.tsx",
+      "entry": ".smithers/flows/cyber-security-audit.ts",
       "description": "Run a read-only cyber security audit and write a markdown report covering architecture, assets, CIA impact, code, supply chain, CI/CD, runtime, and AI-generated code.",
-      "tags": ["cyber-security", "audit", "appsec", "threat-modeling", "devsecops", "ai-code", "read-only", "report-only"],
+      "tags": [
+        "cyber-security",
+        "audit",
+        "appsec",
+        "threat-modeling",
+        "devsecops",
+        "ai-code",
+        "read-only",
+        "report-only"
+      ],
       "env": [],
-      "capabilities": ["filesystem", "shell", "codex"],
-      "files": [],
+      "capabilities": [
+        "filesystem",
+        "shell",
+        "codex"
+      ],
+      "files": [
+        ".smithers/flows/runtime.ts",
+        ".smithers/flows/seats.ts",
+        ".smithers/lib/cyber-steps.ts",
+        ".smithers/lib/cyber.ts"
+      ],
       "docs": [
         {
           "title": "Operator guide",
           "path": "docs/cyber-security-audit.md",
           "summary": "How to run the read-only security audit, scope active checks, and read the generated report.",
           "showOnInstall": true,
-          "exampleCommand": "bunx smithers-orchestrator workflow run cyber-security-audit --input '{\"repoPath\":\".\",\"auditMode\":\"quick\",\"allowActiveScanning\":false}'"
+          "exampleCommand": "node --experimental-strip-types .smithers/scripts/run-flow.ts cyber-security-audit cyber-security-audit-1 '{\"repoPath\":\".\",\"auditMode\":\"quick\",\"allowActiveScanning\":false}'"
         }
       ]
     },
     {
       "name": "smithers-image-generation",
-      "entry": ".smithers/workflows/smithers-image-generation.tsx",
+      "entry": ".smithers/flows/image-generation.ts",
       "description": "Spawn a Codex image-generation task from a prompt and save the resulting raster image artifact.",
-      "tags": ["image-generation", "prompt", "visual"],
+      "tags": [
+        "image-generation",
+        "prompt",
+        "visual"
+      ],
       "env": [],
-      "capabilities": ["filesystem", "codex"],
-      "files": [],
+      "capabilities": [
+        "filesystem",
+        "codex"
+      ],
+      "files": [
+        ".smithers/flows/runtime.ts",
+        ".smithers/flows/seats.ts",
+        ".smithers/lib/image.ts"
+      ],
       "docs": [
         {
           "title": "Operator guide",
           "path": "docs/smithers-image-generation.md",
           "summary": "How to generate a prompt-based image artifact through Codex built-in image generation.",
           "showOnInstall": true,
-          "exampleCommand": "bunx smithers-orchestrator workflow run smithers-image-generation --input '{\"prompt\":\"Zurich with purple whales flying in the air\",\"style\":\"cinematic surreal cityscape, recognizable Zurich skyline and lake, high detail, no text\",\"outputPath\":\".smithers/image-generations/demo/zurich-purple-whales.png\"}'"
+          "exampleCommand": "node --experimental-strip-types .smithers/scripts/run-flow.ts smithers-image-generation smithers-image-generation-1 '{\"prompt\":\"Zurich with purple whales flying in the air\",\"style\":\"cinematic surreal cityscape, recognizable Zurich skyline and lake, high detail, no text\",\"outputPath\":\".smithers/image-generations/demo/zurich-purple-whales.png\"}'"
         }
       ]
     }

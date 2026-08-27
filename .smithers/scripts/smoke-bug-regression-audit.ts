@@ -64,16 +64,21 @@ try {
     checkCommands: ["node --check src/cache.js"],
   };
 
+  // The Smithers CLI is gone: a flow is a value, so the smoke runs it through
+  // this pack's own host and reads the returned report instead of shelling out
+  // and then querying an output table.
   const result = await run(
-    "bunx",
-    ["smithers-orchestrator", "workflow", "run", "bug-regression-audit", "--run-id", runId, "--input", JSON.stringify(input)],
+    "node",
+    [
+      "--experimental-strip-types",
+      path.join(smithersDir, "scripts", "run-flow.ts"),
+      "bug-regression-audit",
+      runId,
+      JSON.stringify(input),
+    ],
     packRoot,
   );
-  const finalOutput = await run(
-    "bunx",
-    ["smithers-orchestrator", "output", runId, "final-output", "--json"],
-    packRoot,
-  );
+  const finalOutput = result;
   const reportPath = path.join(outputDir, "bug-regression-audit.md");
   await readFile(reportPath, "utf8");
   const combinedRunOutput = `${result.stdout}\n${result.stderr}`;

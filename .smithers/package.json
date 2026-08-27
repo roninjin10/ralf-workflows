@@ -4,30 +4,25 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "smoke:bug-regression-audit-core": "bun scripts/smoke-bug-regression-audit-core.ts",
-    "smoke:bug-regression-audit": "bun scripts/smoke-bug-regression-audit.ts",
-    "test": "bun test",
-    "smoke:bug-regression-audit-pr": "bun scripts/smoke-bug-regression-audit-pr.ts",
-    "workflow:list": "smithers workflow list",
-    "workflow:run": "smithers workflow run",
-    "workflow:inspect": "smithers workflow inspect",
-    "workflow:skills": "smithers workflow skills"
+    "test": "vitest run"
   },
   "dependencies": {
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "smithers-orchestrator": "^0.27.0",
+    "@smthrs/agent": "file:/Users/williamcory/flows/flows/packages/agent",
+    "@smthrs/engine": "file:/Users/williamcory/flows/flows/packages/engine",
+    "@smthrs/engine-store": "file:/Users/williamcory/flows/flows/packages/engine-store",
+    "@smthrs/flow": "file:/Users/williamcory/flows/flows/packages/flow",
+    "@smthrs/flows": "file:/Users/williamcory/flows/flows/packages/flows",
+    "@smthrs/kernel": "file:/Users/williamcory/flows/flows/packages/kernel",
+    "@smthrs/model": "file:/Users/williamcory/flows/flows/packages/model",
+    "@smthrs/plan": "file:/Users/williamcory/flows/flows/packages/plan",
+    "@smthrs/registry": "file:/Users/williamcory/flows/flows/packages/registry",
+    "effect": "file:/Users/williamcory/flows/flows/packages/flow/node_modules/effect",
     "zod": "4.4.3"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@types/mdx": "2.0.13",
-    "@types/node": "25.6.0"
-  },
-  "trustedDependencies": [
-    "@parcel/watcher",
-    "@smithers-orchestrator/jj-linux-x64"
-  ]
+    "@effect/platform-node": "file:/Users/williamcory/flows/flows/packages/flow/node_modules/@effect/platform-node",
+    "@types/node": "file:/Users/williamcory/flows/flows/packages/flow/node_modules/@types/node",
+    "typescript": "file:/Users/williamcory/flows/flows/packages/flow/node_modules/typescript",
+    "vitest": "file:/Users/williamcory/flows/flows/packages/flow/node_modules/vitest"
+  }
 }

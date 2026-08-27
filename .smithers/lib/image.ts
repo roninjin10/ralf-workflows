@@ -1,61 +1,31 @@
-// smithers-source: authored
-// smithers-metadata-version: 1
-// smithers-display-name: Smithers Image Generation
-// smithers-description: Create a one-shot image artifact from a prompt through a Smithers workflow.
-// smithers-tags: image-generation, prompt, visual
-/** @jsxImportSource smithers-orchestrator */
-import { createSmithers } from "smithers-orchestrator";
-import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, extname, join, resolve } from "node:path";
-import { z } from "zod/v4";
+/**
+ * Codex image generation, extracted from the legacy workflow file.
+ *
+ * All of this lived below the `<Workflow>` in `smithers-image-generation.tsx`
+ * and never needed the renderer. It moves here so the flow declaration is about
+ * topology and this is about spawning `codex exec` and finding what it wrote.
+ * The behaviour — the prompt, the flags, the five-minute timeout, the 25 kB
+ * minimum, the newest-file-after-start rule — is unchanged.
+ */
+import { spawn } from "node:child_process"
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs"
+import { basename, extname, join, resolve } from "node:path"
 
-const imageResultSchema = z.object({
-  prompt: z.string(),
-  outputDir: z.string(),
-  imagePath: z.string().min(1),
-  provider: z.string(),
-  model: z.string(),
-  generationNotes: z.string(),
-});
+export interface ImageResult {
+  readonly prompt: string
+  readonly outputDir: string
+  readonly imagePath: string
+  readonly provider: string
+  readonly model: string
+  readonly generationNotes: string
+}
 
-const { Workflow, Task, smithers } = createSmithers({
-  input: z.object({
-    prompt: z.string().default("A clean startup pitch title slide for a construction technology company."),
-    style: z.string().default("minimal, clean, industrial SaaS, large confident typography"),
-    outputDir: z.string().default(".smithers/image-generations/latest"),
-    fileName: z.string().default("generated-image"),
-    outputPath: z.string().optional().nullable(),
-  }),
-  image: imageResultSchema,
-});
-
-export default smithers((ctx) => {
-  const requestedOutputPath = resolveOutputPath(ctx.input.outputPath, ctx.input.outputDir, ctx.input.fileName);
-  const requestedOutputDir = dirname(requestedOutputPath);
-
-  return (
-    <Workflow name="smithers-image-generation">
-      <Task id="generate-image" output={imageResultSchema} timeoutMs={1000 * 60 * 6}>
-        {() =>
-          generateImage({
-            prompt: ctx.input.prompt,
-            style: ctx.input.style,
-            outputDir: requestedOutputDir,
-            outputPath: requestedOutputPath,
-          })
-        }
-      </Task>
-    </Workflow>
-  );
-});
-
-async function generateImage(input: {
+export async function generateImage(input: {
   prompt: string;
   style: string;
   outputDir: string;
   outputPath: string;
-}): Promise<z.infer<typeof imageResultSchema>> {
+}): Promise<ImageResult> {
   const startedAt = Date.now();
   const imagePath = resolve(input.outputPath);
   const outputDir = resolve(input.outputDir);
@@ -165,7 +135,7 @@ function listGeneratedImages(): string[] {
   return images;
 }
 
-function resolveOutputPath(outputPath: string | null | undefined, outputDir: string, fileName: string): string {
+export function resolveOutputPath(outputPath: string | null | undefined, outputDir: string, fileName: string): string {
   if (outputPath && outputPath.trim()) {
     return resolve(outputPath);
   }

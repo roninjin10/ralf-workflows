@@ -26,3 +26,9 @@ audit-reports/
 **/.smithers/state/
 **/.smithers/tmp/
 **/.smithers/logs/
+node_modules/
+package-lock.json
+*.db
+*.db-shm
+*.db-wal
+executions/
