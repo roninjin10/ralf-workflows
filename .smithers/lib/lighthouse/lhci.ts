@@ -749,23 +749,18 @@ export async function summarizeLighthouseRuns(
   };
 }
 
+function validScore(score: number | null | undefined): score is number {
+  return typeof score === "number" && Number.isFinite(score) && score >= 0 && score <= 1;
+}
+
 function scoreDelta(before: number | null | undefined, after: number | null | undefined): number | null {
-  if (before === null || before === undefined || after === null || after === undefined) return null;
+  if (!validScore(before) || !validScore(after)) return null;
   return Number((after - before).toFixed(3));
 }
 
 function metricDelta(before: number | null | undefined, after: number | null | undefined): number | null {
   if (before === null || before === undefined || after === null || after === undefined) return null;
   return Number((after - before).toFixed(1));
-}
-
-function thresholdEntries(plan: TargetPlan): Array<[string, number]> {
-  return [
-    ["performance", plan.thresholds.performance],
-    ["accessibility", plan.thresholds.accessibility],
-    ["best-practices", plan.thresholds.bestPractices],
-    ["seo", plan.thresholds.seo],
-  ];
 }
 
 export function compareLighthouseSummaries(
@@ -798,9 +793,11 @@ export function compareLighthouseSummaries(
       metricDelta(baseline.metrics[key], after.metrics[key]),
     ]),
   );
-  const belowThreshold = thresholdEntries(plan).filter(([category, threshold]) => {
+  const thresholdIssues = plan.categories.flatMap((category) => {
     const score = after.categoryScores[category];
-    return typeof score === "number" && score < threshold;
+    if (!validScore(score)) return [`${category} has no valid score`];
+    const threshold = thresholdFor(plan, category);
+    return score < threshold ? [`${category} remains below ${threshold}`] : [];
   });
   const regressions = Object.entries(categoryDeltas)
     .filter(([, delta]) => typeof delta === "number" && delta < -0.02)
@@ -809,7 +806,7 @@ export function compareLighthouseSummaries(
     .filter(([, delta]) => typeof delta === "number" && delta > 0.02)
     .map(([category, delta]) => `${category} improved by ${delta}`);
   const remainingIssues = [
-    ...belowThreshold.map(([category, threshold]) => `${category} remains below ${threshold}`),
+    ...thresholdIssues,
     ...after.failedAudits.slice(0, 8).map((audit) => audit.title),
     ...after.runtimeErrors,
   ];
@@ -1048,13 +1045,6 @@ function formatMetric(name: string, value: number | null | undefined): string {
   return `${Math.round(value)} ms`;
 }
 
-function thresholdForCategory(plan: TargetPlan, category: string): number {
-  if (category === "accessibility") return plan.thresholds.accessibility;
-  if (category === "best-practices") return plan.thresholds.bestPractices;
-  if (category === "seo") return plan.thresholds.seo;
-  return plan.thresholds.performance;
-}
-
 function markdownCell(value: unknown): string {
   return String(value ?? "")
     .replace(/\n+/g, " ")
@@ -1108,15 +1098,15 @@ function categoryRows(plan: TargetPlan, baseline: LighthouseSummary, after?: Lig
 
   return categories.map((category) => {
     const afterScore = after?.categoryScores[category];
-    const threshold = thresholdForCategory(plan, category);
-    const effectiveScore = typeof afterScore === "number" ? afterScore : baseline.categoryScores[category];
+    const threshold = thresholdFor(plan, category);
+    const effectiveScore = after?.status === "parsed" ? afterScore : baseline.categoryScores[category];
     return [
       category,
       formatScore(baseline.categoryScores[category]),
       after?.status === "parsed" ? formatScore(afterScore) : "not run",
       formatDelta(comparison?.categoryDeltas[category], "score"),
       formatScore(threshold),
-      typeof effectiveScore === "number" && effectiveScore >= threshold ? "meets" : "below",
+      !validScore(effectiveScore) ? "missing" : effectiveScore >= threshold ? "meets" : "below",
     ];
   });
 }

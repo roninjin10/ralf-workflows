@@ -169,6 +169,20 @@ describe("lighthouse helpers", () => {
     expect(comparison.greatEnough).toBe(true);
     expect(comparison.categoryDeltas.performance).toBe(0.13);
 
+    for (const score of [null, undefined, NaN, Infinity, -0.1, 1.1]) {
+      const incomplete = {
+        ...after,
+        categoryScores: { ...after.categoryScores, accessibility: score },
+      };
+      const result = compareLighthouseSummaries(plan, baseline, incomplete);
+      expect(result.greatEnough).toBe(false);
+      expect(result.remainingIssues).toContain("accessibility has no valid score");
+      expect(result.categoryDeltas.accessibility).toBeNull();
+    }
+    const performanceOnly = { ...plan, categories: ["performance"] };
+    const partial = { ...after, categoryScores: { performance: 0.93 } };
+    expect(compareLighthouseSummaries(performanceOnly, baseline, partial).greatEnough).toBe(true);
+
     const policy = determineApprovalPolicy(plan, {
       summary: "plan",
       riskLevel: "high",
